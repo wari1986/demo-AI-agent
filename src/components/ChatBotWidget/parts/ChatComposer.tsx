@@ -15,9 +15,10 @@ const ChatComposer = (props: Props) => {
   // PROPS
   const { onSubmit, methods, isPending, error } = props;
 
-  // METHODS
+  // RHF
   const { handleSubmit, register, setValue } = methods;
 
+  // METHODS
   const handleFormSubmit = handleSubmit((values) => {
     setValue('message', '', { shouldDirty: false, shouldTouch: false });
     void onSubmit(values);
@@ -34,8 +35,8 @@ const ChatComposer = (props: Props) => {
             validate: (value) => value.trim().length > 0,
           })}
           className="h-10 rounded-full border-slate-200/80 bg-slate-50/80 text-sm text-slate-700 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-slate-400/30"
-          placeholder="Ask about hours, bookings, or beer..."
-          aria-label="Message Surrealiste concierge"
+          placeholder="Ask about hours, bookings, or services..."
+          aria-label="Message concierge"
           disabled={isPending}
         />
         <Button

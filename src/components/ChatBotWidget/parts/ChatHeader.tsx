@@ -1,10 +1,11 @@
 import { Sparkles, X } from 'lucide-react';
 
 type Props = {
+  displayName: string;
   onClose: () => void;
 };
 
-const ChatHeader = ({ onClose }: Props) => {
+const ChatHeader = ({ displayName, onClose }: Props) => {
   return (
     <header className="flex items-center justify-between border-b border-slate-200/70 bg-white/80 px-4 py-3 text-slate-900">
       <div className="flex items-center gap-2">
@@ -13,7 +14,7 @@ const ChatHeader = ({ onClose }: Props) => {
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Concierge</p>
-          <p className="text-sm font-semibold">Surrealiste AI host</p>
+          <p className="text-sm font-semibold">{displayName} AI host</p>
         </div>
       </div>
       <button

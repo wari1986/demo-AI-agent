@@ -1,20 +1,18 @@
-import type { ChatBotAgentResponse, ChatMessage } from '@/types';
+import type { ChatBotAgentRequest, ChatBotAgentResponse } from '@/types';
 import { apiClient } from '@/lib/http/axios';
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 
-type ChatBotAgentRequest = {
-  messages: ChatMessage[];
-  provider?: string;
-  model?: string;
-};
-
 const fetchChatBotAgent = async ({
   messages,
+  slug,
+  token,
   provider,
   model,
 }: ChatBotAgentRequest): Promise<ChatBotAgentResponse> => {
-  const response = await apiClient.post<ChatBotAgentResponse>('/api/chatBotAgent', {
-    messages: messages.map(({ role, content }) => ({ role, content })),
+  const response = await apiClient.post<ChatBotAgentResponse>('/api/chat', {
+    messages,
+    slug,
+    token,
     provider,
     model,
   });
@@ -22,7 +20,11 @@ const fetchChatBotAgent = async ({
   return response.data;
 };
 
-const useChatBotAgent = (): UseMutationResult<ChatBotAgentResponse, Error, ChatBotAgentRequest> => {
+const useChatBotAgent = (): UseMutationResult<
+  ChatBotAgentResponse,
+  Error,
+  ChatBotAgentRequest
+> => {
   return useMutation({
     mutationFn: (payload: ChatBotAgentRequest) => fetchChatBotAgent(payload),
   });

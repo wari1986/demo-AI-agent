@@ -1,8 +1,4 @@
-import type { ChatMessage } from '@/types';
-
-type ReplyPayload = {
-  reply?: string | null;
-};
+import type { ChatBotAgentMessage, ChatBotAgentResponse, ChatMessage } from '@/types';
 
 export const createMessageId = () => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -11,10 +7,10 @@ export const createMessageId = () => {
   return `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 };
 
-export const toApiMessages = (messages: ChatMessage[]) =>
-  messages.map(({ id, role, content }) => ({ id, role, content }));
+export const toApiMessages = (messages: ChatMessage[]): ChatBotAgentMessage[] =>
+  messages.map(({ role, content }) => ({ role, content }));
 
-export const getReplyText = (data: ReplyPayload | null) => {
+export const getReplyText = (data: ChatBotAgentResponse | null) => {
   const reply = data?.reply;
   if (typeof reply === 'string' && reply.trim().length > 0) {
     return reply;

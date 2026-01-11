@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { MessageCircle } from 'lucide-react';
 
 import { createMessageId, getReplyText, toApiMessages } from './helpers';
-import type { ChatMessage, ChatFormValues } from '@/types';
+import type { ChatFormValues, ChatMessage, DemoPublicConfig } from '@/types';
 
 import ChatHeader from './parts/ChatHeader';
 import { useChatBotAgent } from '@/services/ai';
@@ -15,19 +15,25 @@ import ChatHistory from './parts/ChatHistory';
 const providerFromEnv = process.env.NEXT_PUBLIC_AI_PROVIDER?.trim() || 'openai';
 const modelFromEnv = process.env.NEXT_PUBLIC_AI_MODEL?.trim();
 
-const defaultMessage: ChatMessage[] = [
+type Props = {
+  demo: DemoPublicConfig;
+  token: string | null;
+};
+
+const buildDefaultMessages = (displayName: string): ChatMessage[] => [
   {
     id: createMessageId(),
     role: 'assistant',
-    content:
-      'Bonjour! I am the Surrealiste concierge. Ask me about hours, bookings, or let me suggest a beer.',
+    content: `Hello! I'm the ${displayName} AI host. Ask about hours, services, or bookings.`,
   },
 ];
 
-const ChatBotWidget = (): React.JSX.Element => {
+const ChatBotWidget = ({ demo, token }: Props): React.JSX.Element => {
   // STATE
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(() => defaultMessage);
+  const [messages, setMessages] = useState<ChatMessage[]>(() =>
+    buildDefaultMessages(demo.displayName),
+  );
   const [error, setError] = useState<string | null>(null);
 
   // RHF
@@ -86,6 +92,8 @@ const ChatBotWidget = (): React.JSX.Element => {
     try {
       const response = await sendPrompt({
         messages: toApiMessages(nextMessages),
+        slug: demo.slug,
+        token,
         provider: providerFromEnv,
         model: modelFromEnv,
       });
@@ -114,7 +122,7 @@ const ChatBotWidget = (): React.JSX.Element => {
     <div className="fixed left-0 bottom-3 mx-4 z-40 w-auto sm:left-6 sm:bottom-6 sm:w-full sm:max-w-sm">
       {isOpen ? (
         <div className="flex h-[70vh] flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white/95 shadow-2xl shadow-slate-900/10 backdrop-blur sm:h-auto">
-          <ChatHeader onClose={() => setIsOpen(false)} />
+          <ChatHeader displayName={demo.displayName} onClose={() => setIsOpen(false)} />
           <div
             ref={scrollRef}
             className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-white via-slate-50 to-slate-100 px-4 py-3 sm:flex-none sm:min-h-[320px] sm:max-h-[420px]"
